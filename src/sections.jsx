@@ -52,7 +52,8 @@ function parseDataEvento(txt) {
   const m = String(txt).toLowerCase().match(/(\d{1,2})\D+?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\D*(\d{4})?/);
   if (!m) return null;
   const ano = m[3] ? +m[3] : new Date().getFullYear();
-  return new Date(ano, MESES[m[2]], +m[1], 20, 0, 0);
+  const h = String(txt).toLowerCase().match(/(\d{1,2})\s*h(\d{2})?\b/);
+  return new Date(ano, MESES[m[2]], +m[1], h ? +h[1] : 20, h && h[2] ? +h[2] : 0, 0);
 }
 
 function Countdown({ alvo }) {
@@ -111,6 +112,17 @@ function Hero() {
   const canvasRef = useRef(null);
   const [proximo, setProximo] = React.useState(PROXIMO_DEFAULT);
   const [flyerUrl, setFlyerUrl] = useState(null);
+  const [flyerRatio, setFlyerRatio] = useState(null);
+
+  useEffect(() => {
+    if (!flyerUrl) return;
+    const img = new Image();
+    img.onload = () => {
+      const r = img.naturalWidth / img.naturalHeight;
+      if (r) setFlyerRatio(Math.min(1.25, Math.max(0.6, r)));
+    };
+    img.src = flyerUrl;
+  }, [flyerUrl]);
 
   useEffect(() => {
     fetch('cms.json?_=' + Date.now())
@@ -230,6 +242,7 @@ function Hero() {
         {/* próximo evento — flyer em destaque */}
         <div className="hero-feature">
           <a className="hero-poster" href={linkIngresso}
+             style={flyerRatio ? { aspectRatio: String(flyerRatio) } : undefined}
              target={proximo.link ? "_blank" : "_self"} rel="noopener noreferrer">
             <image-slot id="hero-ev-flyer" shape="rect" placeholder="Flyer do evento"></image-slot>
             <span className="hero-live"><span className="hero-ev-dot"></span>Próximo evento</span>

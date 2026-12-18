@@ -1,12 +1,24 @@
 {
   "proximo": {
-    "nome": "FAZER FALTA - MC LIVINHO - FINAL TOUR",
-    "dataFull": "20 JUNHO 2026",
-    "local": "Santos Convention Center",
-    "tag": "SHOW",
-    "link": "https://articket.com.br/e/6167/livinho-em-santos"
+    "nome": "MELHORES DO ANO FESTIVAL",
+    "dataFull": "18 DEZEMBRO 2026 · SEX · 23H",
+    "local": "Complexo Vallum Garden — Centro de Santos",
+    "tag": "FESTIVAL",
+    "link": "https://articket.com.br/e/7186/melhores-do-ano?ref=eventos-litoral"
   },
   "eventos": [
+    {
+      "id": "ev5",
+      "nome": "MELHORES DO ANO FESTIVAL",
+      "dia": "18",
+      "mes": "Dez",
+      "ano": "2026",
+      "dataFull": "18 de Dezembro · Sexta · 23h",
+      "local": "Complexo Vallum Garden — Centro de Santos",
+      "atracao": "Predella · Orochi · Hariel",
+      "tag": "Festival",
+      "link": "https://articket.com.br/e/7186/melhores-do-ano?ref=eventos-litoral"
+    },
     {
       "id": "ev1",
       "nome": "MC LIVINHO",

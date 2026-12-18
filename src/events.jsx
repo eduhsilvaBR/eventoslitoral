@@ -7,6 +7,16 @@ const DEFAULT_EVENTOS = [
   { id:"ev4", nome:"Festival Verão Litoral",  dia:"20", mes:"Jul", ano:"2026", dataFull:"20 de Julho · Sábado",  local:"Marina · Área Externa",  atracao:"Shows ao vivo + DJs",         tag:"Festival" },
 ];
 
+const EV_MESES = { jan:0, fev:1, mar:2, abr:3, mai:4, jun:5, jul:6, ago:7, set:8, out:9, nov:10, dez:11 };
+
+// Evento já passou? (vale até o fim do dia seguinte, pra cobrir festas que viram a madrugada)
+function eventoPassou(ev) {
+  const mes = EV_MESES[String(ev.mes || "").toLowerCase().slice(0, 3)];
+  if (mes === undefined || !ev.dia || !ev.ano) return false;
+  const fim = new Date(+ev.ano, mes, +ev.dia + 1, 23, 59, 59);
+  return fim.getTime() < Date.now();
+}
+
 // ID canônico por evento — todos os estilos de card usam o mesmo slot
 function evImgId(ev) { return `ev-img-${ev.id}`; }
 
@@ -92,13 +102,15 @@ function Events({ cardStyle }) {
   React.useEffect(() => {
     fetch('cms.json?_=' + Date.now())
       .then(r => r.json())
-      .then(d => { if (d.eventos && d.eventos.length) setEventos(d.eventos); })
+      .then(d => { if (d.eventos) setEventos(d.eventos); })
       .catch(() => {});
   }, []);
 
+  const futuros = eventos.filter(ev => !eventoPassou(ev));
+  const lista = futuros.length ? futuros : [];
   const Card = cardStyle === "ticket" ? EventCardB : cardStyle === "poster" ? EventCardC : EventCardA;
   const gridStyle = cardStyle === "poster"
-    ? { display:"grid", gridTemplateColumns:"repeat(4, 1fr)", gap:20 }
+    ? { display:"grid", gridTemplateColumns: lista.length >= 4 ? "repeat(4, 1fr)" : `repeat(${Math.max(1, lista.length)}, minmax(0, 340px))`, gap:20 }
     : null;
 
   return (
@@ -115,19 +127,28 @@ function Events({ cardStyle }) {
             </p>
           </div>
           <div className="right">
-            <span>{eventos.length.toString().padStart(2,'0')} eventos confirmados</span>
+            <span>{lista.length.toString().padStart(2,'0')} {lista.length === 1 ? "evento confirmado" : "eventos confirmados"}</span>
           </div>
         </div>
 
         <div className={(cardStyle === "poster" ? "" : "events-grid") + " reveal"}
              style={gridStyle ? { ...gridStyle } : undefined}>
-          {eventos.map(ev => <Card key={ev.id} ev={ev} />)}
+          {lista.map(ev => <Card key={ev.id} ev={ev} />)}
         </div>
+
+        {lista.length === 0 && (
+          <div className="ev-empty reveal">
+            Novas datas em breve — acompanhe no{" "}
+            <a href="https://www.instagram.com/eventoslitoraloficial/" target="_blank" rel="noopener">Instagram</a>.
+          </div>
+        )}
       </div>
 
       <style>{`
-        @media (max-width:880px){ [style*="repeat(4"] { grid-template-columns:repeat(2,1fr) !important } }
-        @media (max-width:520px){ [style*="repeat(4"] { grid-template-columns:1fr !important } }
+        @media (max-width:880px){ [style*="repeat(4"], [style*="minmax(0, 340px)"] { grid-template-columns:repeat(2,1fr) !important } }
+        @media (max-width:520px){ [style*="repeat(4"], [style*="minmax(0, 340px)"] { grid-template-columns:1fr !important } }
+        .ev-empty{padding:48px;text-align:center;border:1px dashed var(--line);color:var(--ink-dim);font-size:14px;border-radius:var(--radius-card)}
+        .ev-empty a{color:var(--gold)}
       `}</style>
     </section>
   );
