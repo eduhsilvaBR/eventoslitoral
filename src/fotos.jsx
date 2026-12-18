@@ -34,6 +34,11 @@ function albumPhotos(slotsData, slug) {
   return out;
 }
 
+function albumCover(slotsData, slug) {
+  return getSlotUrl(slotsData, `fotos-cursor-${slug}`) ||
+    (albumPhotos(slotsData, slug)[0] || {}).url || null;
+}
+
 /* ── SINGLE PHOTO VIEWER ─────────────────────────────────── */
 function Viewer({ photos, startIdx, onClose }) {
   const [idx, setIdx] = useState(startIdx);
@@ -162,6 +167,22 @@ function FotosPage() {
     return () => { document.body.style.overflow = ''; };
   }, [openAlbum]);
 
+  // Mobile: card no centro da tela fica "aceso"; cards entram com fade
+  const listRef = useRef(null);
+  useEff(() => {
+    const ul = listRef.current;
+    if (!ul) return;
+    const items = Array.from(ul.querySelectorAll('.il-item'));
+    const ioIn = new IntersectionObserver((es) => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('il-in'); ioIn.unobserve(e.target); }
+    }), { threshold: 0.15 });
+    const ioMid = new IntersectionObserver((es) => es.forEach(e => {
+      e.target.classList.toggle('il-item--inview', e.isIntersecting);
+    }), { rootMargin: '-42% 0px -42% 0px' });
+    items.forEach(el => { ioIn.observe(el); ioMid.observe(el); });
+    return () => { ioIn.disconnect(); ioMid.disconnect(); };
+  }, [albums]);
+
   function handleMouseMove(e) {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -245,7 +266,7 @@ function FotosPage() {
         </div>
 
         <div className="container">
-          <ul className="il-list">
+          <ul className="il-list" ref={listRef}>
             {albums.map((alb, i) => (
               <li
                 key={alb.id}
@@ -254,6 +275,9 @@ function FotosPage() {
                 onClick={() => setOpenAlbum(alb.slug)}
                 style={{ cursor: "pointer" }}
               >
+                <span className="il-thumb" aria-hidden>
+                  {albumCover(slotsData, alb.slug) && <img src={albumCover(slotsData, alb.slug)} alt="" loading="lazy" />}
+                </span>
                 <span className="il-num">{pad(i + 1)}</span>
                 <span className="il-title">{alb.title}</span>
                 <span className="il-rule"></span>
