@@ -61,27 +61,26 @@ function EventCardB({ ev }) {
 }
 
 function EventCardC({ ev }) {
+  const temLink = !!ev.link;
   return (
     <article className="card-C">
       <image-slot id={evImgId(ev)} shape="rect" placeholder={`Arte de ${ev.nome}`}></image-slot>
       <div className="badge">{ev.tag}</div>
+      <div className="datechip"><b>{ev.dia}</b><span>{ev.mes}</span></div>
       <div className="overlay"></div>
       <div className="info">
         <div className="date">{ev.dataFull}</div>
         <h3>{ev.nome}</h3>
-        <div className="meta">{ev.local} · {ev.atracao}</div>
-        {ev.link && (
-          <a
-            href={ev.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ display:"inline-flex", alignItems:"center", gap:6, marginTop:12,
-              fontSize:10, letterSpacing:".2em", textTransform:"uppercase",
-              color:"var(--gold)", fontWeight:600 }}
-          >
-            Ingressos →
-          </a>
-        )}
+        <div className="meta">{ev.local}</div>
+        {ev.atracao && <div className="meta meta-dim">{ev.atracao}</div>}
+        <a
+          className="card-C-cta"
+          href={ev.link || "#contato"}
+          target={temLink ? "_blank" : "_self"}
+          rel="noopener noreferrer"
+        >
+          {temLink ? "Garantir ingresso" : "Mais informações"} <span>→</span>
+        </a>
       </div>
     </article>
   );
@@ -105,7 +104,7 @@ function Events({ cardStyle }) {
   return (
     <section className="sec" id="eventos">
       <div className="container">
-        <div className="sec-head">
+        <div className="sec-head reveal">
           <div className="left">
             <div className="eyebrow"><span className="dot"></span>Agenda 2026</div>
             <h2 className="display">Próximos eventos</h2>
@@ -120,7 +119,7 @@ function Events({ cardStyle }) {
           </div>
         </div>
 
-        <div className={cardStyle === "poster" ? "" : "events-grid"}
+        <div className={(cardStyle === "poster" ? "" : "events-grid") + " reveal"}
              style={gridStyle ? { ...gridStyle } : undefined}>
           {eventos.map(ev => <Card key={ev.id} ev={ev} />)}
         </div>
